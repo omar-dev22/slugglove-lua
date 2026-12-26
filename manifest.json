@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "entry": "main.lua",
+  "files": [
+    "main.lua",
+    "tuning.lua",
+    "mobile_ui.lua",
+    "ai_experiment.lua"
+  ]
+}
