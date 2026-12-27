@@ -1,5 +1,6 @@
--- Dynamic mobile dev drawer & touch HUD buttons for Demo.unity.
--- Everything here can be redesigned and hot-reloaded from GitHub without rebuilding the APK.
+-- Dynamic mobile dev drawer for Demo_Mobile.unity.
+-- GKC Free-Fire controls & full keyboard bindings live in MobileFlightTouchControls.cs;
+-- everything in this drawer can be redesigned and hot-reloaded from GitHub without rebuilding the APK.
 
 local M = {}
 
@@ -7,8 +8,50 @@ function M.build()
     ui.clear()
 
     ui.add_header("Live Telemetry")
-    ui.add_label("tele_hp", "HP: -- | Speed: --")
-    ui.add_label("tele_ai", "Enemies: -- | Companion: --")
+    ui.add_label("tele_hp", "HP: -- | State: -- | Speed: --")
+    ui.add_label("tele_ai", "Enemies: -- | Ally: -- | Hold: --")
+    ui.add_label("tele_extra", "Weapon: -- | Ragdoll: --")
+
+    ui.add_header("GKC Mobile Controls")
+    ui.add_slider("Right Sens (GKC 0.4)", 0.05, 1.5, tuning.get("gkc_right_sensitivity"), function(v)
+        tuning.set("gkc_right_sensitivity", v)
+    end)
+    ui.add_slider("Rot Speed (GKC 5.0)", 1.0, 12.0, tuning.get("gkc_rotation_speed"), function(v)
+        tuning.set("gkc_rotation_speed", v)
+    end)
+    ui.add_slider("Smooth H (GKC 10)", 2.0, 30.0, tuning.get("gkc_smooth_h"), function(v)
+        tuning.set("gkc_smooth_h", v)
+    end)
+    ui.add_slider("Smooth V (GKC 10)", 2.0, 30.0, tuning.get("gkc_smooth_v"), function(v)
+        tuning.set("gkc_smooth_v", v)
+    end)
+    ui.add_slider("Air Steer Sens", 0.3, 2.5, tuning.get("mobile_air_steer_sensitivity"), function(v)
+        tuning.set("mobile_air_steer_sensitivity", v)
+    end)
+    ui.add_slider("Swipe Gain", 3, 60, tuning.get("mobile_swipe_gain"), function(v)
+        tuning.set("mobile_swipe_gain", v)
+    end)
+    ui.add_slider("Left Sens (GKC 1.0)", 0.3, 1.8, tuning.get("gkc_left_sensitivity"), function(v)
+        tuning.set("gkc_left_sensitivity", v)
+    end)
+    ui.add_toggle("TouchPad Mode (Free Fire)", tuning.get_bool("gkc_right_touchpad_mode"), function(on)
+        tuning.set_bool("gkc_right_touchpad_mode", on)
+    end)
+    ui.add_toggle("Ground Free-Look", tuning.get_bool("gkc_ground_free_look"), function(on)
+        tuning.set_bool("gkc_ground_free_look", on)
+    end)
+    ui.add_toggle("Drag on FLY Button", tuning.get_bool("mobile_drag_on_fly"), function(on)
+        tuning.set_bool("mobile_drag_on_fly", on)
+    end)
+    ui.add_toggle("Smooth Camera (GKC)", tuning.get_bool("gkc_use_smooth_camera"), function(on)
+        tuning.set_bool("gkc_use_smooth_camera", on)
+    end)
+    ui.add_toggle("Invert Look Y", tuning.get_bool("mobile_invert_y"), function(on)
+        tuning.set_bool("mobile_invert_y", on)
+    end)
+    ui.add_toggle("Auto Sprint Full Stick", tuning.get_bool("mobile_auto_sprint"), function(on)
+        tuning.set_bool("mobile_auto_sprint", on)
+    end)
 
     ui.add_header("Combat Actions")
     ui.add_button("Spawn Wave (10)", function()
@@ -56,32 +99,22 @@ function M.build()
     ui.add_toggle("Invulnerable", tuning.get_bool("player_invulnerable"), function(on)
         tuning.set_bool("player_invulnerable", on)
     end)
-
-    -- Persistent on-screen touch HUD buttons (stay visible when drawer is closed)
-    ui.add_hud_button("DASH", "bottom_right", -24, 24, 150, 96, function()
-        combat.trigger_dash()
-    end, nil)
-
-    ui.add_hud_button("VORTEX", "bottom_right", -190, 24, 160, 96, function()
-        combat.start_vortex()
-    end, function()
-        combat.release_vortex()
-    end)
-
-    ui.add_hud_button("ALLY", "bottom_right", -24, 134, 150, 76, function()
-        combat.command_companion_attack()
-    end, nil)
 end
 
 function M.update_telemetry()
     local hp = combat.get_player_hp()
     local max_hp = combat.get_player_max_hp()
+    local state = combat.get_player_state()
     local spd = math.floor(combat.get_player_speed() * 10 + 0.5) / 10
     local enemies = combat.get_enemy_count()
     local comp = combat.get_companion_state()
+    local hold = combat.get_handhold_count()
+    local wpn = combat.get_weapon_name()
+    local rag = combat.is_carrying_ragdoll() and "CARRY" or "FREE"
 
-    ui.set_label("tele_hp", "HP: " .. tostring(hp) .. "/" .. tostring(max_hp) .. " | Speed: " .. tostring(spd))
-    ui.set_label("tele_ai", "Enemies: " .. tostring(enemies) .. " | Ally: " .. tostring(comp))
+    ui.set_label("tele_hp", "HP: " .. tostring(hp) .. "/" .. tostring(max_hp) .. " | " .. tostring(state) .. " | " .. tostring(spd) .. " m/s")
+    ui.set_label("tele_ai", "Foes: " .. tostring(enemies) .. " | Ally: " .. tostring(comp) .. " | Hold: " .. tostring(hold))
+    ui.set_label("tele_extra", "Weapon: " .. tostring(wpn) .. " | Ragdoll: " .. rag)
 end
 
 return M
