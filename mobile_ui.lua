@@ -11,6 +11,7 @@ function M.build()
     ui.add_label("tele_hp", "HP: -- | State: -- | Speed: --")
     ui.add_label("tele_ai", "Enemies: -- | Ally: -- | Hold: --")
     ui.add_label("tele_extra", "Weapon: -- | Ragdoll: --")
+    ui.add_label("tele_touch", "Touch: --")
 
     ui.add_header("GKC Mobile Controls")
     ui.add_slider("Right Sens (GKC 0.4)", 0.05, 1.5, tuning.get("gkc_right_sensitivity"), function(v)
@@ -115,6 +116,7 @@ function M.update_telemetry()
     ui.set_label("tele_hp", "HP: " .. tostring(hp) .. "/" .. tostring(max_hp) .. " | " .. tostring(state) .. " | " .. tostring(spd) .. " m/s")
     ui.set_label("tele_ai", "Foes: " .. tostring(enemies) .. " | Ally: " .. tostring(comp) .. " | Hold: " .. tostring(hold))
     ui.set_label("tele_extra", "Weapon: " .. tostring(wpn) .. " | Ragdoll: " .. rag)
+    ui.set_label("tele_touch", combat.get_touch_debug())
 end
 
 return M
