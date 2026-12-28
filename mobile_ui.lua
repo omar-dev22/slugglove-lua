@@ -55,6 +55,10 @@ function M.build()
     end)
 
     ui.add_header("Combat Actions")
+    ui.add_toggle("Combat ON / OFF", combat.is_combat_enabled(), function(on)
+        combat.set_combat_enabled(on)
+        ui.show_banner(on and "COMBAT ENABLED" or "COMBAT OFF", 1.0)
+    end)
     ui.add_button("Spawn Wave (10)", function()
         combat.spawn_wave(10)
         ui.show_banner("WAVE SPAWNED (+10)", 1.0)
@@ -111,11 +115,12 @@ function M.update_telemetry()
     local comp = combat.get_companion_state()
     local hold = combat.get_handhold_count()
     local wpn = combat.get_weapon_name()
+    local grp = combat.get_grapple_state()
     local rag = combat.is_carrying_ragdoll() and "CARRY" or "FREE"
 
     ui.set_label("tele_hp", "HP: " .. tostring(hp) .. "/" .. tostring(max_hp) .. " | " .. tostring(state) .. " | " .. tostring(spd) .. " m/s")
     ui.set_label("tele_ai", "Foes: " .. tostring(enemies) .. " | Ally: " .. tostring(comp) .. " | Hold: " .. tostring(hold))
-    ui.set_label("tele_extra", "Weapon: " .. tostring(wpn) .. " | Ragdoll: " .. rag)
+    ui.set_label("tele_extra", "Weapon: " .. tostring(wpn) .. " | Rope: " .. tostring(grp) .. " | " .. rag)
     ui.set_label("tele_touch", combat.get_touch_debug())
 end
 
